@@ -1,0 +1,8 @@
+out/
+*.bin
+target/
+__pycache__/
+app_bin
+test_bin
+bank_test
+bank_demo

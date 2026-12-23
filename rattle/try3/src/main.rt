@@ -1,0 +1,30 @@
+#![targets("x86_64-linux")]
+
+pub struct Bank {
+    pub alice: u64,
+    pub bob: u64,
+}
+
+#[total]
+pub fn transfer(bank: Bank, from_id: u64, to_id: u64, amount: u64) -> Bank
+    requires { bank.alice + bank.bob < 18446744073709551616 }
+    ensures { result.alice + result.bob ≡ bank.alice + bank.bob }
+{
+    let from_bal = if from_id == 0 { bank.alice } else { bank.bob };
+    let to_bal = if to_id == 0 { bank.alice } else { bank.bob };
+    if from_bal < amount {
+        return bank;
+    }
+    let new_from = from_bal - amount;
+    let new_to = to_bal + amount;
+    let mut out = bank;
+    if from_id == 0 { out.alice = new_from; } else { out.bob = new_from; }
+    if to_id == 0 { out.alice = new_to; } else { out.bob = new_to; }
+    out
+}
+
+#[total]
+pub fn main() {
+    let Bank { alice, bob } = transfer(Bank { alice: 100, bob: 100 }, 0, 1, 40);
+    let _ = alice + bob;
+}
